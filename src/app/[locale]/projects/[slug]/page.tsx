@@ -4,6 +4,8 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, type Locale } from "@/i18n/routing";
 import { getCaseStudies } from "@/content/projects";
+import { site } from "@/content/profile";
+import { ProjectJsonLd } from "@/components/layout/ProjectJsonLd";
 import { Nav } from "@/components/layout/Nav";
 import { CaseHero } from "@/components/case-study/CaseHero";
 import { Chapter, hasContent } from "@/components/case-study/Chapter";
@@ -45,8 +47,12 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/projects
       title: project.name,
       description,
       type: "article",
+      // A child's openGraph replaces the layout's, so what the layout set is repeated here.
+      siteName: site.name,
+      locale: locale === "pt" ? "pt_BR" : "en_US",
+      authors: [site.name],
       url: `/${locale}/projects/${slug}`,
-      images: [{ url: `/og-image-${locale}.png`, width: 1200, height: 630 }],
+      images: [{ url: `/og-image-${locale}.png`, width: 1200, height: 630, alt: `${project.name} · ${site.name}`, type: "image/png" }],
     },
     twitter: { card: "summary_large_image", title: project.name, description, images: [`/og-image-${locale}.png`] },
   };
@@ -178,6 +184,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/[locale]/pro
         <SiteFooter />
       </main>
       <CatAssistant context="case" projectsHref={`/${locale}#projects`} slug={slug} {...assistant} />
+      <ProjectJsonLd locale={locale} slug={slug} name={project.name} description={(cs.lead ?? project.summary)[locale]} />
     </>
   );
 }

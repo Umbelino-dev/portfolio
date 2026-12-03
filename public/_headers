@@ -3,8 +3,27 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  # One year. No includeSubDomains/preload: nothing here says every subdomain is HTTPS-only.
+  Strict-Transport-Security: max-age=31536000
+  # The static export needs inline scripts/styles (Next's bootstrap, the pre-paint `js` class), so
+  # script-src keeps 'unsafe-inline'; everything else is closed. The only third party is the LinkedIn
+  # post embed (frame-src). /api/chat is same-origin.
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src https://www.linkedin.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+
+# The workers.dev address is a duplicate of umbelino.dev during the transition: keep it out of search.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
 
 # Hashed build assets never change: cache for a year.
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Share images: link previews fetch these once and cache them; a day lets a redesign reach them.
+/og-image-*.png
+  Cache-Control: public, max-age=86400
+
+/.well-known/security.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=86400

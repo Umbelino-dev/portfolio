@@ -1,0 +1,4 @@
+Contact: https://umbelino.dev/pt#contact
+Expires: 2027-12-03T00:00:00.000Z
+Preferred-Languages: pt, en
+Canonical: https://umbelino.dev/.well-known/security.txt

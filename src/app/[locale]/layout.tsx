@@ -21,6 +21,12 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     metadataBase: new URL(site.url),
     title: { default: t("title"), template: `%s · ${site.name}` },
     description: t("description"),
+    applicationName: site.name,
+    authors: [{ name: site.name, url: site.url }],
+    creator: site.name,
+    // Rich previews and snippets are allowed in full; this is the default, said out loud.
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
+    formatDetection: { email: false, address: false, telephone: false },
     alternates: {
       canonical: `/${locale}`,
       languages: Object.fromEntries(routing.locales.map((l) => [l === "pt" ? "pt-BR" : l, `/${l}`])),
@@ -33,9 +39,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
       title: t("title"),
       description: t("description"),
       url: `/${locale}`,
-      images: [{ url: `/og-image-${locale}.png`, width: 1200, height: 630, alt: t("ogAlt") }],
+      images: [{ url: `/og-image-${locale}.png`, width: 1200, height: 630, alt: t("ogAlt"), type: "image/png" }],
     },
-    twitter: { card: "summary_large_image", title: t("title"), description: t("description"), images: [`/og-image-${locale}.png`] },
+    twitter: { card: "summary_large_image", title: t("title"), description: t("description"), images: [{ url: `/og-image-${locale}.png`, alt: t("ogAlt") }] },
   };
 }
 

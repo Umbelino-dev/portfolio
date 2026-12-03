@@ -6,9 +6,9 @@ import type { Locale } from "@/i18n/routing";
  * in `sameAs`. Rendered once, on the home page.
  */
 export function PersonJsonLd({ locale }: { locale: Locale }) {
-  const data = {
-    "@context": "https://schema.org",
+  const person = {
     "@type": "Person",
+    "@id": `${site.url}/#person`,
     name: site.name,
     url: `${site.url}/${locale}`,
     jobTitle: experience.role[locale],
@@ -17,7 +17,22 @@ export function PersonJsonLd({ locale }: { locale: Locale }) {
     // No alumniOf: both degrees are still in progress, and alumniOf reads as "graduated".
   };
   const sameAs = contacts.filter((c) => c.publish && c.kind !== "email").map((c) => c.href);
-  if (sameAs.length) Object.assign(data, { sameAs });
+  if (sameAs.length) Object.assign(person, { sameAs });
+  // The page is a profile of the person; the site names its language. Nothing here is a claim beyond the CV.
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": [
+      person,
+      { "@type": "WebSite", "@id": `${site.url}/#website`, name: site.name, url: site.url, inLanguage: ["pt-BR", "en"], publisher: { "@id": `${site.url}/#person` } },
+      {
+        "@type": "ProfilePage",
+        url: `${site.url}/${locale}`,
+        inLanguage: locale === "pt" ? "pt-BR" : "en",
+        isPartOf: { "@id": `${site.url}/#website` },
+        mainEntity: { "@id": `${site.url}/#person` },
+      },
+    ],
+  };
   return (
     <script
       type="application/ld+json"
