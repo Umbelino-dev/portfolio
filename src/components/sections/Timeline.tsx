@@ -323,7 +323,7 @@ export function Timeline({ steps, labels }: { steps: TimelineStep[]; labels: Tim
   // Render helpers (plain functions, not components: no remount, focus stays put).
   const account = (s: TimelineStep) => (
     <div className="flex flex-col gap-6">
-      <p className="max-w-[54ch] text-[clamp(1.0625rem,1rem+0.3vw,1.25rem)] leading-normal text-pretty">{s.more}</p>
+      <p className="max-w-[54ch] text-[max(14px,clamp(1.0625rem,1rem+0.3vw,1.25rem))] leading-normal text-pretty">{s.more}</p>
       {s.list && (
         <ul className="flex max-w-[60ch] flex-col gap-4">
           {s.list.map((item, j) => (
@@ -379,7 +379,8 @@ export function Timeline({ steps, labels }: { steps: TimelineStep[]; labels: Tim
       <span
         className={`flex flex-col gap-1 text-caption text-ink transition-[clip-path,opacity] ${ease} ${
           always
-            ? "md:col-start-2 md:row-start-2"
+            ? // Phones: tucked into "ver mais" (shown in the panel), so each role reads in four lines.
+              "max-md:hidden md:col-start-2 md:row-start-2"
             : "absolute bottom-full left-0 mb-4 opacity-0 [clip-path:inset(100%_0_0_0)] group-hover/step:opacity-100 group-hover/step:[clip-path:inset(0)] group-focus-visible/step:opacity-100 group-focus-visible/step:[clip-path:inset(0)] [@media(hover:none)]:opacity-100 [@media(hover:none)]:[clip-path:none]"
         }`}
       >
@@ -449,7 +450,7 @@ export function Timeline({ steps, labels }: { steps: TimelineStep[]; labels: Tim
       {/* Small screens: the line runs down the left side, top to bottom. */}
       <div data-tl-v className="relative lg:hidden">
         <svg data-tl-svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible text-ink" />
-        <ol className="relative flex flex-col gap-[clamp(2.5rem,8vw,3.5rem)] pl-8">
+        <ol className="relative flex flex-col gap-[clamp(2.5rem,8vw,3.5rem)] pl-8 max-md:gap-14">
           {steps.map((s, i) => (
             <li key={s.period} data-step className="tl-step flex flex-col gap-5">
               {head(s, i, true)}
@@ -459,6 +460,13 @@ export function Timeline({ steps, labels }: { steps: TimelineStep[]; labels: Tim
                   <p className="text-note text-gray-600">
                     {s.org}, {s.area}. {cap(s.duration)}.
                   </p>
+                  {s.details.length > 0 && (
+                    <ul className="flex flex-col gap-1 text-caption text-ink md:hidden">
+                      {s.details.map((d) => (
+                        <li key={d}>{d}</li>
+                      ))}
+                    </ul>
+                  )}
                   {account(s)}
                   </div>
                 </div>

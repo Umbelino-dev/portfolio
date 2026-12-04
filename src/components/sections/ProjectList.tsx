@@ -192,7 +192,7 @@ export function ProjectList({
             lang={row.nameLang}
             onPointerEnter={(e) => e.pointerType === "mouse" && enter(i, e.clientX, e.clientY)}
             onPointerLeave={(e) => e.pointerType === "mouse" && leave()}
-            className={`max-w-full self-start font-display ${small ? "text-[clamp(1.75rem,1.3rem+1.9vw,3.25rem)] leading-[1]" : "text-[clamp(2rem,1.1rem+5.2vw,7rem)] leading-[0.94] max-md:mt-1 max-md:text-[2.25rem]"} font-bold tracking-[-0.035em] text-balance hyphens-none`}
+            className={`max-w-full self-start font-display ${small ? "text-[clamp(1.75rem,1.3rem+1.9vw,3.25rem)] leading-[1]" : "text-[clamp(2rem,1.1rem+5.2vw,7rem)] leading-[0.94] max-md:mt-1 max-md:text-[2rem]"} font-bold tracking-[-0.035em] text-balance hyphens-none`}
           >
             {row.name}
             {row.external && <span className="sr-only"> ({row.externalLabel})</span>}

@@ -98,7 +98,8 @@
     --tap-12: 3rem;
     --page-margin: 1.25rem;
     --page-gutter: 1rem;
-    --section-space: 6rem;
+    /* Phones: more air between sections than the 13px root alone would give (~117px). */
+    --section-space: 9rem;
   }
   @media (min-width: 768px) {
     :root {
@@ -111,12 +112,13 @@
   /*
    * Phones and tablets, zoomed out (Iury, 2026-11-16: "como se tivesse mais zoom
    * out"): the same proportion idea as the desktop's 75%, gentler where the screen
-   * is held closer. Phones 87.5% (14px), tablets and small windows 81.25% (13px).
+   * is held closer. Phones and tablets 81.25% (13px; phones were 87.5% until
+   * Iury asked for smaller text on 2026-12-04).
    * Reading text keeps its floors (the max() in the type tokens) and touch targets
    * keep 44/48px (--tap-*), so smaller never means harder to read or to tap.
    */
   html {
-    font-size: 87.5%;
+    font-size: 81.25%;
   }
   @media (min-width: 48rem) {
     html {
@@ -498,6 +500,18 @@ html:has(dialog[data-menu][open]) {
   from {
     opacity: 0;
     transform: translateY(1.5rem);
+  }
+}
+
+/* Fold (components/layout/Fold.tsx): closed on phones before hydration, no shift. */
+@media (max-width: 47.99rem) {
+  .js [data-fold="closed"] > [data-fold-body] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-fold="open"] > [data-fold-body] {
+      animation: fade-rise 320ms var(--ease-out-soft);
+    }
   }
 }
 

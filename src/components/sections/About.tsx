@@ -6,6 +6,7 @@ import { Emphasis } from "@/components/layout/Emphasis";
 import { SectionTitle, sectionTitleClass } from "@/components/layout/SectionTitle";
 import { PhotoDeck } from "@/components/media/PhotoDeck";
 import { SkillPills } from "./SkillPills";
+import { Fold } from "@/components/layout/Fold";
 import { Timeline } from "./Timeline";
 
 /**
@@ -87,30 +88,29 @@ export async function About() {
         (proximity, see globals.css); on small screens they simply follow.
       */}
       <div className="flex flex-col justify-center pt-(--section-space) lg:min-h-svh lg:snap-start lg:pt-[clamp(5.5rem,11vh,8rem)] lg:pb-[clamp(2rem,6vh,4rem)]">
-        <div className="page-grid w-full gap-y-[clamp(2.5rem,5vw,4rem)] lg:gap-y-[clamp(2.5rem,7vh,4.5rem)]">
+        <div className="page-grid w-full gap-y-[clamp(2.5rem,5vw,4rem)] max-md:gap-y-4 lg:gap-y-[clamp(2.5rem,7vh,4.5rem)]">
           <SectionTitle id="about-title" className="col-span-full">
             {ta("label")}
           </SectionTitle>
 
           {/* Top left: the current role and what it is, in brief. */}
-          <div className="col-span-4 flex flex-col gap-4 md:col-span-12 lg:col-span-6">
+          <div className="col-span-4 flex flex-col gap-4 max-md:mt-6 max-md:mb-8 md:col-span-12 lg:col-span-6">
             <div className="flex flex-col gap-2">
               <p className="font-display text-[clamp(1.75rem,1.3rem+1.6vw,2.75rem)] leading-[1.05] font-bold tracking-[-0.025em]">{experience.role[locale]}</p>
               <p className="text-note text-gray-600">
                 {experience.employer} · {experience.period[locale]}
               </p>
             </div>
-            <p className="max-w-[46ch] font-display text-[clamp(1.0625rem,0.98rem+0.35vw,1.3125rem)] leading-[1.45] font-medium tracking-[-0.01em] text-pretty text-[#3f3d39]">
+            <p className="max-w-[46ch] font-display text-[max(14px,clamp(1.0625rem,0.98rem+0.35vw,1.3125rem))] leading-[1.45] font-medium tracking-[-0.01em] text-pretty text-[#3f3d39]">
               {t("roleSummary")}
             </p>
           </div>
 
           {/* Top right: what he does (his own four lines). */}
-          <div className="col-span-4 flex flex-col gap-5 md:col-span-12 lg:col-span-5 lg:col-start-8 lg:pt-2">
-            <h3 className={subhead}>{t("highlights")}</h3>
+          <Fold className="col-span-4 flex flex-col gap-5 md:col-span-12 lg:col-span-5 lg:col-start-8 lg:pt-2" title={t("highlights")} titleClass={subhead}>
             <ul className="flex flex-col gap-4">
               {experience.highlights.map((h, i) => (
-                <li key={i} className="flex max-w-[60ch] gap-3.5 text-[clamp(1rem,0.97rem+0.15vw,1.0625rem)] leading-[1.6] text-pretty">
+                <li key={i} className="flex max-w-[60ch] gap-3.5 text-[max(14px,clamp(1rem,0.97rem+0.15vw,1.0625rem))] leading-[1.6] text-pretty">
                   {/* A small graphite dot leads each line (Iury, 2026-11-13). */}
                   <span aria-hidden="true" className="mt-[0.68em] size-[5px] shrink-0 rounded-full bg-ink/70" />
                   <span>
@@ -119,11 +119,10 @@ export async function About() {
                 </li>
               ))}
             </ul>
-          </div>
+          </Fold>
 
           {/* Bottom left: education (earlier courses behind a native disclosure). */}
-          <div className="col-span-4 flex flex-col gap-3 md:col-span-6 lg:col-span-6">
-            <h3 className={subhead}>{t("education")}</h3>
+          <Fold className="col-span-4 flex flex-col gap-3 md:col-span-6 lg:col-span-6" title={t("education")} titleClass={subhead}>
             <ul className="flex flex-col gap-4">{education.map(course)}</ul>
             <details className="group mt-1">
               <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center font-display text-[max(0.9375rem,13px)] font-bold underline decoration-1 underline-offset-[0.3em] hover:text-gray-600 [&::-webkit-details-marker]:hidden">
@@ -132,11 +131,10 @@ export async function About() {
               </summary>
               <ul className="mt-3 flex flex-col gap-4 motion-safe:group-open:animate-[fade-rise_320ms_cubic-bezier(0.2,0.7,0.1,1)]">{educationEarlier.map(course)}</ul>
             </details>
-          </div>
+          </Fold>
 
           {/* Bottom right: skills, as interactive pills. */}
-          <div className="col-span-4 flex flex-col gap-3 md:col-span-6 lg:col-span-5 lg:col-start-8">
-            <h3 className={subhead}>{t("skills")}</h3>
+          <Fold className="col-span-4 flex flex-col gap-3 md:col-span-6 lg:col-span-5 lg:col-start-8" title={t("skills")} titleClass={subhead}>
             <p className="text-note text-gray-600">{t("skillsHint")}</p>
             <SkillPills skills={skills.map((k) => ({ name: k.name[locale], note: k.note[locale] }))} />
             {publicCode.length > 0 && (
@@ -156,7 +154,7 @@ export async function About() {
                 ))}
               </p>
             )}
-          </div>
+          </Fold>
         </div>
       </div>
 
