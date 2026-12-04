@@ -50,14 +50,19 @@ export function ProjectList({
   label,
   groupLabels,
   moreLabels,
+  carouselLabels,
 }: {
   rows: ProjectRow[];
   label: string;
   groupLabels: { exploring: string; closed: string };
   /** The fold over the smaller groups (Iury, 2026-11-17): "Ver mais projetos" / "Ver menos". */
   moreLabels: { more: string; less: string };
+  /** Phones (below md): the live work as a swipeable row (Iury, 2026-12-04). */
+  carouselLabels: { prev: string; next: string; position: string };
 }) {
   const [active, setActive] = useState<number | null>(null);
+  const [slide, setSlide] = useState(0);
+  const track = useRef<HTMLUListElement>(null);
   const [more, setMore] = useState(false);
   const float = useRef<HTMLDivElement>(null);
   const pos = useRef({ fx: 0, fy: 0, tx: 0, ty: 0, frame: 0, fine: false, reduced: false });
@@ -79,6 +84,40 @@ export function ProjectList({
       reduced.removeEventListener("change", sync);
     };
   }, []);
+
+  // Phones: which card is in front of the row, read from the track's scroll (one rAF).
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const first = el.children[0] as HTMLElement | undefined;
+      const second = el.children[1] as HTMLElement | undefined;
+      if (!first) return;
+      const step = second ? second.offsetLeft - first.offsetLeft : first.offsetWidth;
+      const max = el.scrollWidth - el.clientWidth;
+      // At the end of the track the last card is in front even if it cannot reach the start.
+      const i = el.scrollLeft >= max - 2 ? el.children.length - 1 : Math.round(el.scrollLeft / step);
+      setSlide(Math.max(0, Math.min(el.children.length - 1, i)));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(read);
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+  const show = (i: number) => {
+    const el = track.current;
+    const card = el?.children[i] as HTMLElement | undefined;
+    if (!el || !card) return;
+    const first = el.children[0] as HTMLElement;
+    const reduced = window.matchMedia(MQ.reduced).matches;
+    el.scrollTo({ left: card.offsetLeft - first.offsetLeft, behavior: reduced ? "auto" : "smooth" });
+  };
 
   const loop = () => {
     const p = pos.current;
@@ -118,7 +157,8 @@ export function ProjectList({
 
   const enter = (i: number, x: number, y: number) => {
     const p = pos.current;
-    if (!p.fine) return;
+    // Below md the live work is a row of cards that already show their image.
+    if (!p.fine || window.innerWidth < 768) return;
     const wasIdle = active === null;
     target(x, y);
     if (wasIdle) {
@@ -138,19 +178,30 @@ export function ProjectList({
           {/* Touch: a real cover sits above the title (hidden where hover exists).
               Posters are left out here: four "image coming soon" frames were
               screens of scrolling with nothing new to see. */}
-          {row.hasCover && <span className="relative hidden aspect-[4/3] w-full max-w-[520px] [@media(hover:none)]:block">{row.image}</span>}
+          {/* Phones: every live project card carries its picture (cover or poster) on top. */}
+          {(row.hasCover || !small) && (
+            <span
+              className={`relative hidden aspect-[4/3] w-full max-w-[520px] ${row.hasCover ? "[@media(hover:none)]:block" : ""} ${
+                small ? "" : "max-md:block max-md:max-w-none max-md:overflow-hidden max-md:rounded-[1.25rem] max-md:shadow-[inset_0_0_0_1px_rgb(16_16_16/0.08)]"
+              }`}
+            >
+              {row.image}
+            </span>
+          )}
           <span
             lang={row.nameLang}
             onPointerEnter={(e) => e.pointerType === "mouse" && enter(i, e.clientX, e.clientY)}
             onPointerLeave={(e) => e.pointerType === "mouse" && leave()}
-            className={`max-w-full self-start font-display ${small ? "text-[clamp(1.75rem,1.3rem+1.9vw,3.25rem)] leading-[1]" : "text-[clamp(2rem,1.1rem+5.2vw,7rem)] leading-[0.94]"} font-bold tracking-[-0.035em] text-balance hyphens-none`}
+            className={`max-w-full self-start font-display ${small ? "text-[clamp(1.75rem,1.3rem+1.9vw,3.25rem)] leading-[1]" : "text-[clamp(2rem,1.1rem+5.2vw,7rem)] leading-[0.94] max-md:mt-1 max-md:text-[2.25rem]"} font-bold tracking-[-0.035em] text-balance hyphens-none`}
           >
             {row.name}
             {row.external && <span className="sr-only"> ({row.externalLabel})</span>}
           </span>
           <span id={`project-desc-${row.slug}`} className="flex flex-col gap-[clamp(0.5rem,0.8vw,0.875rem)]">
             <span className="text-caption leading-[1.4] text-gray-600">{row.meta}</span>
-            {row.summary && <span className="max-w-[56ch] text-ui leading-snug text-pretty text-[#3f3d39]">{row.summary}</span>}
+            {row.summary && (
+              <span className={`max-w-[56ch] text-ui leading-snug text-pretty text-[#3f3d39] ${small ? "" : "max-md:line-clamp-4"}`}>{row.summary}</span>
+            )}
           </span>
           {/* The row's action, written out: only rows that lead somewhere have one. */}
           {row.action && (
@@ -161,11 +212,11 @@ export function ProjectList({
         </span>
       </>
     );
-    const rowClass = `block py-[clamp(1rem,2vw,1.75rem)] ${row.site ? "pr-14 md:pr-16" : ""} transition-opacity duration-(--duration-base) ease-(--ease-out-soft) ${
+    const rowClass = `block py-[clamp(1rem,2vw,1.75rem)] ${row.site ? (small ? "pr-14 md:pr-16" : "md:pr-16") : ""} ${small ? "" : "max-md:h-full max-md:pt-0"} transition-opacity duration-(--duration-base) ease-(--ease-out-soft) ${
       active !== null && active !== i ? "opacity-25" : "opacity-100"
     }`;
     return (
-      <li key={row.slug} className="relative">
+      <li key={row.slug} className={`relative ${small ? "" : "max-md:w-[84%] max-md:max-w-[22rem] max-md:shrink-0 max-md:snap-start"}`}>
         {/* Straight to the product's site, beside the row (a link can't sit inside the row's link). */}
         {row.site && (
           <a
@@ -175,7 +226,7 @@ export function ProjectList({
             aria-label={row.site.label}
             title={row.site.label}
             data-cursor-label={row.cursorSite}
-            className="absolute top-[clamp(1rem,2vw,1.75rem)] right-0 z-10 flex size-11 items-center justify-center rounded-full border border-ink/15 bg-paper text-ink transition-colors duration-(--duration-fast) hover:border-ink hover:bg-ink hover:text-paper focus-visible:outline-ink md:size-12"
+            className={`absolute top-[clamp(1rem,2vw,1.75rem)] right-0 z-10 flex size-11 ${small ? "" : "max-md:top-3 max-md:right-3 max-md:border-ink/10 max-md:shadow-[0_4px_14px_rgba(16,16,16,0.12)]"} items-center justify-center rounded-full border border-ink/15 bg-paper text-ink transition-colors duration-(--duration-fast) hover:border-ink hover:bg-ink hover:text-paper focus-visible:outline-ink md:size-12`}
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[1.125rem]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
               <path d="M7 17L17 7M9 7h8v8" />
@@ -240,9 +291,46 @@ export function ProjectList({
       {groups
         .filter((g) => g.key === "main")
         .map((g) => (
-          <ul key={g.key} aria-label={label} className="group/list flex flex-col" {...listProps}>
-            {g.items.map(({ row, i }) => renderRow(row, i))}
-          </ul>
+          <div key={g.key}>
+            {/* Phones: a row of cards that swipes sideways, the next one peeking in
+                (scroll snap; the controls below do the same with a tap). md up: the list. */}
+            <ul
+              ref={track}
+              aria-label={label}
+              className="group/list flex flex-col max-md:-mx-(--page-margin) max-md:flex-row max-md:gap-4 max-md:overflow-x-auto max-md:overscroll-x-contain max-md:scroll-px-(--page-margin) max-md:px-(--page-margin) max-md:snap-x max-md:snap-mandatory max-md:no-scrollbar"
+              {...listProps}
+            >
+              {g.items.map(({ row, i }) => renderRow(row, i))}
+            </ul>
+            {/* Controls on the left: the bottom-right corner is Tisco's dock. */}
+            <div className="mt-5 flex items-center gap-4 md:hidden">
+              <div className="flex items-center gap-2">
+                {[
+                  { d: -1, label: carouselLabels.prev, path: "M15 5l-7 7 7 7" },
+                  { d: 1, label: carouselLabels.next, path: "M9 5l7 7-7 7" },
+                ].map((b) => {
+                  const off = b.d < 0 ? slide === 0 : slide === g.items.length - 1;
+                  return (
+                    <button
+                      key={b.d}
+                      type="button"
+                      onClick={() => show(slide + b.d)}
+                      disabled={off}
+                      aria-label={b.label}
+                      className="flex size-11 items-center justify-center rounded-full border border-ink/12 text-ink/70 transition-[color,border-color,opacity] duration-(--duration-fast) focus-visible:outline-ink active:bg-ink/[0.05] disabled:opacity-30"
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[1.125rem]" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+                        <path d={b.path} />
+                      </svg>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-note text-gray-600" aria-live="polite">
+                {carouselLabels.position.replace("{n}", String(slide + 1)).replace("{total}", String(g.items.length))}
+              </p>
+            </div>
+          </div>
         ))}
 
       {/* Folded: the projects being explored and the experiment that ended stay one

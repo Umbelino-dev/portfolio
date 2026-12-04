@@ -209,6 +209,15 @@
   }
 }
 
+/* A horizontal track without a visible scrollbar (the peek of the next card and the
+   controls under it say it scrolls). */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @utility page-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -444,6 +453,52 @@ dialog.is-closing::backdrop {
 }
 :is(button:hover, button:focus-visible) [data-cat="ear-tilt-r"] {
   transform: rotate(7deg) translateY(-1.5px);
+}
+
+/*
+ * Phone menu (MobileMenu.tsx): the sheet unrolls from the top, the names rise one
+ * after another; `.is-closing` rolls it back up before `close()`. The page behind
+ * does not scroll while it is open. Reduced motion: the global reset makes it a cut.
+ */
+html:has(dialog[data-menu][open]) {
+  overflow: hidden;
+}
+.menu-sheet {
+  inset: 0;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 520ms var(--ease-out-soft);
+  background-image:
+    radial-gradient(120% 60% at 100% 0%, rgb(200 241 105 / 0.07), transparent 60%),
+    radial-gradient(90% 50% at 0% 100%, rgb(243 241 235 / 0.05), transparent 70%);
+}
+.menu-sheet::backdrop {
+  background: transparent;
+}
+@starting-style {
+  .menu-sheet[open] {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+.menu-sheet.is-closing {
+  clip-path: inset(0 0 100% 0);
+  transition-duration: 380ms;
+  transition-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu-sheet[open] .menu-rise {
+    animation: menu-rise 560ms var(--ease-out-soft) both;
+    animation-delay: calc(120ms + var(--i, 0) * 55ms);
+  }
+  .menu-sheet.is-closing .menu-rise {
+    opacity: 0;
+    transition: opacity 160ms;
+  }
+}
+@keyframes menu-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
 }
 
 /* Profile: earlier courses rise in when the disclosure opens. */

@@ -13,6 +13,7 @@
     "switchLocale": "View in Portuguese",
     "home": "Iury Umbelino, home",
     "menu": "Menu",
+    "close": "Close menu",
     "skip": "Skip to content",
     "localeShort": "PT",
     "allProjects": "All projects",
@@ -115,7 +116,10 @@
     "exploring": "Being explored",
     "closed": "An experiment that ended",
     "more": "See more projects",
-    "less": "See less"
+    "less": "See less",
+    "prev": "Previous project",
+    "next": "Next project",
+    "position": "{n} of {total}"
   },
   "approach": {
     "label": "Approach",

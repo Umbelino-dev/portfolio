@@ -64,7 +64,9 @@ export async function Projects() {
           <SectionTitle id="projects-title">{t("label")}</SectionTitle>
           <p className="max-w-[34ch] text-[max(0.9375rem,13px)] leading-normal text-gray-600 md:self-end md:mr-[8.33%]">{t("note")}</p>
         </div>
-        <ProjectList rows={rows} label={t("listLabel")} groupLabels={{ exploring: t("exploring"), closed: t("closed") }} moreLabels={{ more: t("more"), less: t("less") }} />
+        <ProjectList rows={rows} label={t("listLabel")} groupLabels={{ exploring: t("exploring"), closed: t("closed") }} moreLabels={{ more: t("more"), less: t("less") }}
+          carouselLabels={{ prev: t("prev"), next: t("next"), position: t("position") }}
+        />
         {/* Second part: how the work is made (Approach lives inside Projects). */}
         <Approach />
       </div>

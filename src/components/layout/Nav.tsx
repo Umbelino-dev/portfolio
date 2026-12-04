@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { site } from "@/content/profile";
 import { SURFACE_EVENT } from "./surface";
+import { MobileMenu, type MobileMenuHandle } from "./MobileMenu";
 
 const ITEMS = [
   { id: "hero", key: "index" },
@@ -33,9 +34,7 @@ export function Nav({ variant = "home" }: { variant?: "home" | "case" }) {
   const [light, setLight] = useState(false);
   const [active, setActive] = useState<SectionId>("hero");
   const [open, setOpen] = useState(false);
-  const menuId = useId();
-  const menuButton = useRef<HTMLButtonElement>(null);
-  const menuPanel = useRef<HTMLDivElement>(null);
+  const menu = useRef<MobileMenuHandle>(null);
 
   useEffect(() => {
     let frame = 0;
@@ -88,28 +87,6 @@ export function Nav({ variant = "home" }: { variant?: "home" | "case" }) {
     };
   }, []);
 
-  // Mobile menu: Escape and outside clicks close it; focus returns to the button.
-  useEffect(() => {
-    if (!open) return;
-    menuPanel.current?.querySelector<HTMLElement>("a")?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        menuButton.current?.focus();
-      }
-    };
-    const onDown = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (!menuPanel.current?.contains(target) && !menuButton.current?.contains(target)) setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onDown);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onDown);
-    };
-  }, [open]);
-
   const glass = light
     ? "border-ink/14 bg-paper/62 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_8px_24px_rgba(16,16,16,0.06)]"
     : "border-paper/24 bg-[linear-gradient(180deg,rgba(255,255,255,0.085),rgba(255,255,255,0.03))] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-1px_0_rgba(0,0,0,0.35),0_8px_28px_rgba(0,0,0,0.45)]";
@@ -127,13 +104,12 @@ export function Nav({ variant = "home" }: { variant?: "home" | "case" }) {
     overContent ? `-ml-3 rounded-pill border px-3 ${glass} ${glassBlur} bare:ml-0 bare:border-transparent bare:bg-transparent bare:bg-none bare:px-0 bare:shadow-none bare:backdrop-filter-none` : ""
   }`;
 
-  const link = (id: ItemId, key: (typeof ITEMS)[number]["key"], extra = "") => (
+  const link = (id: ItemId, key: (typeof ITEMS)[number]["key"]) => (
     <a
       key={id}
       href={`#${id}`}
       aria-current={active === id ? "location" : undefined}
-      onClick={() => setOpen(false)}
-      className={`flex min-h-11 items-center rounded-pill px-3.5 text-[max(0.8125rem,12px)] font-medium transition-opacity duration-(--duration-base) hover:opacity-100 ${active === id ? "opacity-100" : "opacity-65"} ${focusRing} ${extra}`}
+      className={`flex min-h-11 items-center rounded-pill px-3.5 text-[max(0.8125rem,12px)] font-medium transition-opacity duration-(--duration-base) hover:opacity-100 ${active === id ? "opacity-100" : "opacity-65"} ${focusRing}`}
     >
       {t(key)}
     </a>
@@ -198,7 +174,10 @@ export function Nav({ variant = "home" }: { variant?: "home" | "case" }) {
 
           {/* The language, said: the current one marked (ink pill), the other a link
               that switches. Both read "PT" / "EN" in every language. */}
-          <div role="group" aria-label={t("language")} className={`flex items-center rounded-pill border p-[3px] ${glass} ${glassBlur} ${transition}`}>
+          {/* Phones and tablets: the language and the menu share one glass pill, so the
+              bar holds two shapes (name, controls) instead of three (Iury, 2026-12-04). */}
+          <div className={`flex items-center gap-0.5 rounded-pill border p-[3px] ${glass} ${glassBlur} ${transition}`}>
+          <div role="group" aria-label={t("language")} className="flex items-center">
             {(["pt", "en"] as const).map((l) =>
               l === locale ? (
                 <span
@@ -224,35 +203,26 @@ export function Nav({ variant = "home" }: { variant?: "home" | "case" }) {
             )}
           </div>
 
-          {/* Mobile: one pill that opens the same list */}
+          {/* Mobile: opens the full-screen menu */}
           <button
-            ref={menuButton}
             type="button"
+            aria-haspopup="dialog"
             aria-expanded={open}
-            aria-controls={menuId}
-            onClick={() => setOpen((v) => !v)}
-            className={`${variant === "case" ? "!hidden" : ""} flex min-h-11 items-center rounded-pill border px-4 text-[max(0.8125rem,12px)] font-medium md:hidden ${glass} ${glassBlur} ${transition} ${focusRing}`}
+            onClick={() => {
+              setOpen(true);
+              menu.current?.open();
+            }}
+            className={`${variant === "case" ? "!hidden" : ""} flex min-h-11 items-center gap-2 rounded-pill pr-3.5 pl-3 text-[max(0.8125rem,12px)] font-medium md:hidden ${focusRing}`}
           >
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[1.125rem]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+              <path d="M4 9h16M4 15h10" />
+            </svg>
             {t("menu")}
           </button>
-        </div>
-
-        <div
-          ref={menuPanel}
-          id={menuId}
-          hidden={!open}
-          className={`absolute top-full right-(--page-margin) w-56 rounded-[18px] border p-1.5 md:hidden ${glassBlur} ${
-            // Opaque enough to read over the hero: an open list is content, not decoration.
-            light ? "border-ink/14 bg-paper/95" : "border-paper/20 bg-ink-800/95"
-          }`}
-        >
-          <ul className="flex flex-col">
-            {ITEMS.map((i) => (
-              <li key={i.id}>{link(i.id, i.key, "w-full rounded-[12px]")}</li>
-            ))}
-          </ul>
+          </div>
         </div>
       </nav>
+      {variant === "home" && <MobileMenu ref={menu} items={ITEMS} active={active} onClosed={() => setOpen(false)} />}
     </div>
   );
 }

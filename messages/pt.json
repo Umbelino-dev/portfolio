@@ -13,6 +13,7 @@
     "switchLocale": "Ver em inglês",
     "home": "Iury Umbelino, início",
     "menu": "Menu",
+    "close": "Fechar menu",
     "skip": "Pular para o conteúdo",
     "localeShort": "EN",
     "allProjects": "Todos os projetos",
@@ -115,7 +116,10 @@
     "exploring": "Em exploração",
     "closed": "Experiência encerrada",
     "more": "Ver mais projetos",
-    "less": "Ver menos"
+    "less": "Ver menos",
+    "prev": "Projeto anterior",
+    "next": "Próximo projeto",
+    "position": "{n} de {total}"
   },
   "approach": {
     "label": "Abordagem",
