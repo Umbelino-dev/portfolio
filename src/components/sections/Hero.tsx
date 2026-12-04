@@ -47,14 +47,17 @@ export async function Hero() {
       data-nav-id="hero"
       data-surface="dark"
       aria-labelledby="hero-name"
-      className="relative isolate flex flex-col overflow-hidden bg-ink pt-24 pb-14 text-paper md:min-h-dvh md:pt-28 md:pb-6 md:short:min-h-0 md:short:pt-24 md:short:pb-12"
+      className="relative isolate flex flex-col overflow-hidden bg-ink pt-24 pb-14 text-paper min-h-svh short:min-h-0 md:min-h-dvh md:pt-28 md:pb-6 md:short:min-h-0 md:short:pt-24 md:short:pb-12"
     >
       <HeroBackdrop />
 
       {/*
         The name comes first everywhere; the positioning line and the link sit under
-        it. Mobile: the hero is as tall as its content. Desktop: a full-height poster,
-        the name centred in the space above, the line at the bottom.
+        it. Phones (Iury, 2026-12-04: "muita coisa na tela"): one screen, the name and
+        the statement at the top, air in the middle, and one byline at the bottom
+        (small portrait beside the role, the two links); the social icons live in the
+        menu, Contact and the footer. Desktop: a full-height poster, the name centred
+        in the space above, the line at the bottom.
       */}
       <HeroMotion className="relative z-10 mx-auto flex w-full max-w-(--container-page) flex-1 flex-col gap-12 px-(--page-margin) md:justify-between md:gap-10">
         {/*
@@ -64,7 +67,8 @@ export async function Hero() {
           so the whole mark fits on short screens.
         */}
         <div style={markVars} className="flex w-full flex-1 flex-col gap-12 md:mx-auto md:w-[clamp(50%,calc((100svh-24rem)*var(--mark-ratio)),100%)] md:gap-10 md:short:w-[min(100%,34rem)]">
-        <div className="flex flex-col gap-5 md:flex-1 md:justify-center">
+        {/* Tall phones: the name comes down a little, so the air is not all in one gap. */}
+        <div className="flex flex-col gap-5 max-md:pt-[clamp(0px,calc(100svh-44rem),7rem)] md:flex-1 md:justify-center">
           <div data-hero-mark className="@container relative w-full">
             {/*
               The drawn mark is decoration (aria-hidden, no pointer); the h1's real
@@ -128,7 +132,7 @@ export async function Hero() {
           Bottom row. Desktop: the intro on the left, the portrait card and the social
           links on the right, sharing one baseline. Mobile: portrait, intro, links.
         */}
-        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-10">
+        <div className="mt-auto flex flex-row items-center gap-4 md:mt-0 md:items-end md:justify-between md:gap-10">
           {/*
             Photo + social column. The column is as tall as the photo (icons spread
             along it); `md:mb-(--link-inset)` lifts both so the photo's bottom edge
@@ -137,13 +141,13 @@ export async function Hero() {
           */}
           <div className="flex items-stretch gap-2 md:order-last md:mb-(--link-inset)">
             <HeroSocial label={t("social")} newTab={t("newTab")} column className="hidden md:block" />
-            <HeroPortrait locale={locale} profileLabel={t("cta")} className="w-24 md:w-[clamp(9.25rem,11vw,11rem)]" />
+            <HeroPortrait locale={locale} profileLabel={t("cta")} className="w-[4.5rem] self-start md:w-[clamp(9.25rem,11vw,11rem)] md:self-auto" />
           </div>
           {/* Visible from the first paint (no fade): the role line is the mobile LCP text. */}
-          <div className="flex max-w-[36rem] flex-col gap-4">
-            <p className="text-note text-[1.25rem] text-gray-500">{t("stack")}</p>
+          <div className="flex min-w-0 max-w-[36rem] flex-col gap-2 md:gap-4">
+            <p className="text-note text-[1.125rem] leading-snug text-gray-500 md:text-[1.25rem]">{t("stack")}</p>
             {/* Two ways in: read about the person, or go straight to contact (recruiters). */}
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-1">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-0 md:gap-x-8">
               <a
                 href="#about"
                 className="flex min-h-11 items-center gap-2.5 font-display text-[1.125rem] font-bold tracking-[-0.01em] underline decoration-1 underline-offset-[0.3em] transition-colors duration-(--duration-fast) hover:text-paper-0"
@@ -157,7 +161,6 @@ export async function Hero() {
                 {t("ctaContact")}
               </a>
             </div>
-            <HeroSocial label={t("social")} newTab={t("newTab")} className="-ml-3 md:hidden" />
           </div>
         </div>
         </div>
